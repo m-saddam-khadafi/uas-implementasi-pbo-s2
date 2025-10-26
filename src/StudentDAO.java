@@ -75,10 +75,8 @@ public class StudentDAO {
 
         try {
             conn = DatabaseConnector.getConnection();
-            // 1. Disable auto-commit to start the transaction
             conn.setAutoCommit(false);
 
-            // Prepare statements
             PreparedStatement getStmt = conn.prepareStatement(getEmailSql);
             PreparedStatement updateStmt = conn.prepareStatement(updateEmailSql);
             getStmt.setInt(1, studentIdA);
@@ -93,7 +91,6 @@ public class StudentDAO {
                 throw new SQLException("One or both students not found.");
             }
 
-// 3. Perform the updates
             updateStmt.setString(1, emailB);
             updateStmt.setInt(2, studentIdA);
             updateStmt.executeUpdate();
@@ -102,7 +99,6 @@ public class StudentDAO {
             updateStmt.setInt(2, studentIdB);
             updateStmt.executeUpdate();
 
-// 4. If all successful, commit the transaction
             conn.commit();
             return true;
 
@@ -110,7 +106,7 @@ public class StudentDAO {
             System.err.println("Transaction is being rolled back.");
             if (conn != null) {
                 try {
-                    conn.rollback(); // 5. If any error, rollback
+                    conn.rollback();
                 } catch (SQLException ex) {
                     ex.printStackTrace();
                 }
@@ -120,7 +116,7 @@ public class StudentDAO {
         } finally {
             if (conn != null) {
                 try {
-                    conn.close(); // 6. Always close the connection
+                    conn.close();
                 } catch (SQLException e) {
                     e.printStackTrace();
                 }

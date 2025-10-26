@@ -10,25 +10,20 @@ public class MainFrame extends JFrame {
     private JTable studentTable;
     private DefaultTableModel tableModel;
 
-    // --- CLASS UNTUK RENDERING BACKGROUND GAMBAR (Diperbaiki) ---
     private static class BackgroundPanel extends JPanel {
         private final Image backgroundImage;
 
         public BackgroundPanel(String imagePath) {
-            // Menggunakan ClassLoader (getClass().getResource) untuk memuat resource
-            // Path harus dimulai dari root classpath (yaitu, folder 'src').
-            // Jadi, '/reports/background.jpg' adalah path yang benar.
             java.net.URL imageUrl = getClass().getResource(imagePath);
 
             if (imageUrl != null) {
                 backgroundImage = new ImageIcon(imageUrl).getImage();
             } else {
                 System.err.println("Gagal memuat gambar background. Pastikan " + imagePath + " ada di classpath.");
-                backgroundImage = null; // Tidak ada gambar jika gagal
+                backgroundImage = null;
             }
 
             setLayout(new BorderLayout());
-            // setOpaque(false) penting agar panel anak yang transparan bisa menunjukkan background
             setOpaque(false);
         }
 
@@ -36,16 +31,13 @@ public class MainFrame extends JFrame {
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
             if (backgroundImage != null) {
-                // Menggambar gambar background yang meregang sesuai ukuran panel
                 g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
             } else {
-                // Gambar fallback jika loading gagal
                 g.setColor(new Color(240, 240, 240));
                 g.fillRect(0, 0, getWidth(), getHeight());
             }
         }
     }
-    // ----------------------------------------------
 
 
     private static class StudentTableRowRenderer extends DefaultTableCellRenderer {
@@ -56,7 +48,6 @@ public class MainFrame extends JFrame {
                                                        boolean hasFocus, int row, int column) {
             Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
 
-            // Menggunakan Color dengan Alpha (transparansi) agar background gambar terlihat
             if (!isSelected) {
                 if (row % 2 == 0) {
                     c.setBackground(new Color(245, 245, 255, 180));
@@ -67,19 +58,14 @@ public class MainFrame extends JFrame {
                 c.setBackground(table.getSelectionBackground());
             }
             c.setForeground(Color.BLACK);
-            // Penting: setOpaque(true) pada c, karena komponen renderer cell harus opaq untuk mewarnai.
-            // Namun, kita mengontrol transparansi melalui warna dengan alpha.
             setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
             return c;
         }
     }
 
     public MainFrame() {
-        // 1. BUAT DAN SET BACKGROUND PANEL
-        // Path resource yang benar adalah "/reports/background.jpg"
         BackgroundPanel backgroundPanel = new BackgroundPanel("/reports/background.jpg");
         setContentPane(backgroundPanel);
-        // --------------------------------
 
         setTitle("Sistem Manajemen Siswa 🎓");
         setSize(850, 500);
@@ -108,22 +94,18 @@ public class MainFrame extends JFrame {
         JScrollPane scrollPane = new JScrollPane(studentTable);
         scrollPane.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // Atur JScrollPane, viewport, dan JTable menjadi transparan agar background terlihat
         scrollPane.setOpaque(false);
         scrollPane.getViewport().setOpaque(false);
         studentTable.setOpaque(false);
 
-        // Tambahkan ke backgroundPanel
         backgroundPanel.add(scrollPane, BorderLayout.CENTER);
 
         JPanel controlPanel = new JPanel(new BorderLayout(10, 10));
         controlPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-        // Atur transparansi pada controlPanel
         controlPanel.setBackground(new Color(240, 240, 240, 200));
         controlPanel.setOpaque(true); // Biarkan opaq karena kita sudah set warna dengan alpha
 
         JPanel inputPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
-        // Buat inputPanel Transparan
         inputPanel.setOpaque(false);
         inputPanel.setBackground(new Color(0, 0, 0, 0)); // Warna dengan alpha 0 (sepenuhnya transparan)
 
@@ -135,7 +117,6 @@ public class MainFrame extends JFrame {
         nameField.setPreferredSize(new Dimension(150, 28));
         emailField.setPreferredSize(new Dimension(150, 28));
 
-        // Atur JLabel di inputPanel agar transparan
         JLabel idLabel = new JLabel("ID Siswa:");
         idLabel.setForeground(Color.BLACK); // Agar teks tetap terlihat
         JLabel nameLabel = new JLabel("Nama:");
@@ -151,7 +132,6 @@ public class MainFrame extends JFrame {
         inputPanel.add(emailField);
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
-        // Buat buttonPanel Transparan
         buttonPanel.setOpaque(false);
         buttonPanel.setBackground(new Color(0, 0, 0, 0));
 
@@ -172,21 +152,17 @@ public class MainFrame extends JFrame {
 
         controlPanel.add(inputPanel, BorderLayout.WEST);
         controlPanel.add(buttonPanel, BorderLayout.EAST);
-        // Tambahkan ke backgroundPanel
         backgroundPanel.add(controlPanel, BorderLayout.NORTH);
 
         JPanel bottomPanel = new JPanel();
-        // Atur transparansi pada bottomPanel
         bottomPanel.setBackground(new Color(240, 240, 240, 200));
         JButton reportButton = new JButton("Generate Student Report (PDF)");
         reportButton.setBackground(new Color(156, 39, 176));
         reportButton.setForeground(Color.WHITE);
         reportButton.setFont(new Font("Segoe UI", Font.BOLD, 12));
         bottomPanel.add(reportButton);
-        // Tambahkan ke backgroundPanel
         backgroundPanel.add(bottomPanel, BorderLayout.SOUTH);
 
-        // === Tombol Tambah ===
         addButton.addActionListener(e -> {
             try {
                 int id = Integer.parseInt(idField.getText());
@@ -206,7 +182,6 @@ public class MainFrame extends JFrame {
             }
         });
 
-        // === Tombol Update ===
         updateButton.addActionListener(e -> {
             try {
                 int id = Integer.parseInt(idField.getText());
@@ -224,7 +199,6 @@ public class MainFrame extends JFrame {
             }
         });
 
-        // === Tombol Hapus ===
         deleteButton.addActionListener(e -> {
             int selectedRow = studentTable.getSelectedRow();
             if (selectedRow == -1) {
@@ -250,7 +224,6 @@ public class MainFrame extends JFrame {
             }
         });
 
-        // === Tombol Generate Report ===
         reportButton.addActionListener(e -> {
             JPanel panel = new JPanel(new GridLayout(2, 2, 10, 10));
             panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -327,7 +300,6 @@ public class MainFrame extends JFrame {
             }
         });
 
-        // Klik baris tabel
         studentTable.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 int selectedRow = studentTable.getSelectedRow();
